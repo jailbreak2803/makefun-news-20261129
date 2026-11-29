@@ -46,11 +46,13 @@ def deliver() -> Path:
     try:
         with os.fdopen(fd, "wb") as tmp_file, source.open("rb") as src:
             shutil.copyfileobj(src, tmp_file)
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, target)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
 
+    os.chmod(target, 0o644)
     verify(source, target)
     return target
 
